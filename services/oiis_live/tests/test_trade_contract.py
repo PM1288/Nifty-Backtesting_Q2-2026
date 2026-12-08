@@ -10,9 +10,11 @@ from oiis_live.main import ENTRY_METHOD_PRICE_MOMENTUM, quality_sum, trade_paylo
 def test_oiis_trade_uses_lifecycle_specific_actual_exits() -> None:
     item = {"symbol":"RELIANCE","instrument_token":"2885","trade_date":date(2026,8,10),
             "signal_date":date(2026,8,7),"ofactor":80,"xfactor_snapshot":82,"daily_level":"MEDIUM",
-            "direction":"LONG","candidate_id":"candidate-1","canonical_status":"QUALIFIED_FOR_INTRADAY_REVALIDATION"}
+            "direction":"LONG","candidate_id":"candidate-1","candidate_run_id":"scan-1","canonical_status":"QUALIFIED_FOR_INTRADAY_REVALIDATION"}
     bar = {"ts":datetime(2026,8,10,4,30,tzinfo=UTC),"close":100,"source":"ws"}
     payload = trade_payload(item,bar,25,-90,2000,"event-1",maximum_ticket=Decimal("200000"))
+    assert payload["metadata"]["run_id"] == payload["strategy"]["strategy_run_id"] == "scan-1"
+    assert payload["metadata"]["candidate_id"] == "candidate-1"
     rules = payload["execution_policy"]["exit_rules"]
     assert rules == [
         {"rule_id":"I100","kind":"TARGET_PCT","value":"0.010","action":"FULL_CLOSE","target_lifecycle":"INTRADAY"},

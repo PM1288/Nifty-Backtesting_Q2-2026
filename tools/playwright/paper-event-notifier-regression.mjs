@@ -72,7 +72,7 @@ try {
     if (calls > 1) items.unshift({
       id: "regression-new-target", eventType: "com.papertrading.target_track.closed.v1", kind: "TARGET_HIT",
       title: "ANALYTICAL TARGET HIT", body: "Regression-only browser response; production data was not changed.",
-      symbol: "RELIANCE", occurredAt: new Date().toISOString(), tradeId: "regression-only",
+      symbol: "RELIANCE", occurredAt: new Date().toISOString(), alertUntil: new Date(Date.now() + 60_000).toISOString(), tradeId: "regression-only",
       deepLink: "/paper-trading?tradeId=regression-only&source=paper-alert",
       speechText: "Target hit. RELIANCE.",
     });

@@ -3,6 +3,8 @@ import { getSessionCsrfToken } from "../../lib/session";
 
 const route =
   (import.meta.env.VITE_API_BASE_URL ?? "") + "/v1/paper/browser-alerts";
+class TestOutsideSession extends Error {}
+
 async function subscriptionAction(
   endpoint: string,
   action: "enable" | "disable" | "status" | "test",
@@ -16,6 +18,7 @@ async function subscriptionAction(
     },
     body: JSON.stringify({ endpoint, action }),
   });
+  if (action === "test" && response.status === 409) throw new TestOutsideSession();
   if (!response.ok) throw new Error("Registration unavailable");
   return (await response.json()).enabled === true;
 }
@@ -111,8 +114,10 @@ export function BrowserPaperAlerts() {
       if (!sub) throw new Error();
       await subscriptionAction(sub.endpoint, "test");
       setMessage("Test queued. Look for an N50 notification on this device.");
-    } catch {
-      setMessage("Test unavailable. Wait a minute and try again.");
+    } catch (error) {
+      setMessage(error instanceof TestOutsideSession
+        ? "Test alerts are available during NSE trading hours."
+        : "Test unavailable. Wait a minute and try again.");
     } finally {
       setBusy(false);
     }

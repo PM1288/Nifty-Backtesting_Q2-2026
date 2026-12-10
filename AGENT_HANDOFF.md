@@ -1,3 +1,10 @@
+## 2026-12-10 — NSE session hours for web and iPhone Paper Trading alerts
+
+Use the exchange-session calendar for Paper Trading push, popups, sound and
+speech. Limit delivery to fresh events from the current session, cap push
+expiry at close, and show a trading-hours message for out-of-session device
+tests. The bell retains historical records.
+
 ## 2026-10-02 — Production UI cleanup deployed
 
 Branch: `ui/production-copy-cleanup-20261002`, based on `c75b0a7`.

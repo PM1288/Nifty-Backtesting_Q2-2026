@@ -1126,3 +1126,8 @@ Apply db/sql/067_browser_paper_alerts.sql before the dashboard release. Paper al
 ## 2026-11-24 · Paper capture and reconciliation
 
 Trade counts exclude legless system summary envelopes. The trade inspector and methodology audit flag fills and target hits outside governed exchange sessions or without calendar coverage. Paper monitoring validates entry, mark and target bars against the exchange calendar. Apply db/sql/068_paper_holiday_incident_correction.sql to classify the November 24 holiday alerts. Recorded executions are preserved for historical review.
+
+Paper Trade device push, in-app popups, sound, speech and manual device tests
+use the active NSE session from the exchange calendar. Pre-open, after-hours,
+holidays and missing session bounds suppress delivery. Alert history remains
+available throughout the day.

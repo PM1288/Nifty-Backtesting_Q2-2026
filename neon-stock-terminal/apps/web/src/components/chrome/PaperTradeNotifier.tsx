@@ -97,7 +97,9 @@ export function PaperTradeNotifier({ enabled, audible }: { enabled: boolean; aud
       initializedRef.current = true;
       return;
     }
-    const newIds = unseenNotificationIds(knownIdsRef.current, items);
+    const now = Date.now();
+    const eligibleItems = items.filter((item) => item.alertUntil && Date.parse(item.alertUntil) > now);
+    const newIds = unseenNotificationIds(knownIdsRef.current, eligibleItems);
     knownIdsRef.current = new Set(items.map((item) => item.id));
     if (!newIds.length) return;
     setUnread((value) => Math.min(5, value + newIds.length));

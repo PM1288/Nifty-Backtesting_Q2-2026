@@ -4,6 +4,8 @@ import type { Express } from "express";
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 
+import { activePaperAlertSession } from "../services/paperAlertSession";
+
 type Row = Record<string, unknown>;
 
 const deviceSchema = z.object({
@@ -105,6 +107,7 @@ function paperPopupEvent(row: Row) {
     entryPrice,
     targetPrice,
     occurredAt: event.occurredAt,
+    alertUntil: row.alert_until instanceof Date ? row.alert_until.toISOString() : null,
     tradeId: tradeId || null,
     deepLink: tradeId
       ? `/paper-trading?tradeId=${encodeURIComponent(tradeId)}&source=paper-alert`
@@ -159,7 +162,11 @@ export function registerMobileNotifications(app: Express, prisma: PrismaClient) 
       if (!userUid) return res.status(401).json({ error: { code: "AUTH_REQUIRED", message: "Authentication is required." } });
       const limit = Math.min(limitSchema.parse(req.query.limit), 5);
       const rows = await prisma.$queryRawUnsafe<Row[]>(`
+        with session as (${activePaperAlertSession})
         select e.event_id::text,e.aggregate_id::text,e.event_type,e.event_time,e.payload,
+               (select least(closes_at,e.event_time + interval '5 minutes') from session
+                where e.event_time>=opens_at and e.event_time<=statement_timestamp()
+                  and e.event_time>statement_timestamp()-interval '5 minutes') as alert_until,
                p.company_name,
                null::timestamptz as read_at,null::timestamptz as acknowledged_at
         from paper_trading.trade_events e

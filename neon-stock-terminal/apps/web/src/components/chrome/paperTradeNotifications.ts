@@ -11,6 +11,7 @@ export type PaperTradeNotification = {
   entryPrice?: number | null;
   targetPrice?: number | null;
   occurredAt: string;
+  alertUntil?: string | null;
   tradeId: string | null;
   deepLink: string;
   speechText: string;

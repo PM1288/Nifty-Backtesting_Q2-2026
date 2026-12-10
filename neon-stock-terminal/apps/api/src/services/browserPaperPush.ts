@@ -5,10 +5,14 @@ import {
   sign,
   type JsonWebKey,
 } from "node:crypto";
-import type { PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 import type { Express } from "express";
 import type { RequestAuthenticator } from "../auth/guard";
 import { asyncRoute } from "../lib/asyncRoute";
+
+import { activePaperAlertSession } from "./paperAlertSession";
+
+const alertSession = Prisma.raw(activePaperAlertSession);
 
 const hosts = [
   "web.push.apple.com",
@@ -100,6 +104,9 @@ export function registerBrowserPaperPush(
           registered_at=now(),failures=0,available_at=now(),lease=null
         where web_push_subscription.user_uid <> excluded.user_uid`;
       } else if (action === "test") {
+        const [session] = await db.$queryRaw<{ closes_at: Date }[]>`${alertSession}`;
+        if (!session)
+          return res.status(409).json({ error: "Test alerts are available during NSE trading hours." });
         const changed =
           await db.$executeRaw`update mobile_notifications.web_push_subscription set
           test_requested_at=now(),available_at=case when lease is null then now() else available_at end
@@ -131,27 +138,31 @@ export function registerBrowserPaperPush(
           endpoint: string;
           lease: string;
           latest: bigint;
-          remaining: number;
+          expires_at: Date;
         }[]
       >`
-        with pending as (
-          select s.endpoint_hash, coalesce(ev.outbox_id,s.cursor_id) as outbox_id, coalesce(ev.remaining,60) as remaining from mobile_notifications.web_push_subscription s
+        with session as (${alertSession}), pending as (
+          select s.endpoint_hash, coalesce(ev.outbox_id,s.cursor_id) as outbox_id, least(session.closes_at,coalesce(ev.expires_at,s.test_requested_at + interval '1 minute')) as expires_at
+          from mobile_notifications.web_push_subscription s cross join session
           left join lateral (
-            select o.outbox_id,extract(epoch from e.event_time + interval '5 minutes' - now())::int as remaining
+            select o.outbox_id,e.event_time + interval '5 minutes' as expires_at
             from mobile_notifications.event_outbox o join paper_trading.trade_events e using(event_id)
             where o.outbox_id>s.cursor_id and e.event_time>=s.registered_at and e.event_time>now()-interval '5 minutes'
+              and e.event_time>=session.opens_at and e.event_time<=statement_timestamp()
               and e.event_type in ('com.papertrading.trade_leg.opened.v1','com.papertrading.target_track.closed.v1')
             order by o.outbox_id desc limit 1
           ) ev on true where s.available_at<=now()
-            and (ev.outbox_id is not null or (s.test_requested_at>now()-interval '1 minute'
+            and (ev.outbox_id is not null or (s.test_requested_at>=session.opens_at and s.test_requested_at>now()-interval '1 minute'
               and s.test_requested_at>coalesce(s.test_sent_at,'-infinity'::timestamptz))) order by s.available_at limit 12 for update of s skip locked
         )
         update mobile_notifications.web_push_subscription s set lease=gen_random_uuid(),available_at=now()+interval '45 seconds'
-        from pending p where p.endpoint_hash=s.endpoint_hash returning s.endpoint_hash,s.endpoint,s.lease::text,p.outbox_id as latest,p.remaining`;
+        from pending p where p.endpoint_hash=s.endpoint_hash returning s.endpoint_hash,s.endpoint,s.lease::text,p.outbox_id as latest,p.expires_at`;
       if (!rows.length) return;
       const { key, publicKey } = await keys();
       await Promise.all(
         rows.map(async (row) => {
+          const ttl = Math.floor((row.expires_at.getTime() - Date.now()) / 1000);
+          if (ttl <= 0) return;
           let status = 0;
           try {
             const encode = (v: object) =>
@@ -175,7 +186,7 @@ export function registerBrowserPaperPush(
               headers: {
                 Authorization:
                   "vapid t=" + claim + "." + signature + ", k=" + publicKey,
-                TTL: String(Math.max(0, row.remaining)),
+                TTL: String(ttl),
                 Urgency: "high",
                 "Content-Length": "0",
               },

@@ -324,3 +324,14 @@
   }
   .mobileMenuTrigger { min-height: 44px; }
 }
+
+@media (max-width: 767px) {
+  .commandHeader {
+    row-gap: 0;
+  }
+  .statusSlot { grid-column: 2 / -1; padding-left: 0; }
+  .maneeshShortcut { grid-column: 1; width: max-content; }
+  /* The shortcut and ticker share the second row; reserve its actual width. */
+  .commandHeader { grid-template-columns: max-content minmax(0, 1fr) 44px auto; }
+  .mobileMenuTrigger { justify-self: start; width: 44px; padding: 0; }
+}

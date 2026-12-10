@@ -158,3 +158,24 @@
 
 .riskStrip button { min-height: 24px; min-width: 24px; }
 @media (pointer: coarse) { .riskStrip button { min-height: 36px; } }
+
+@media (max-width: 767px) {
+  .lensBar {
+    height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-block: 6px;
+  }
+  .lensBar [role="tablist"] { display: flex; flex-wrap: wrap; gap: 4px; }
+  .lensBar button, .lensBar > a { height: auto; min-height: 44px; }
+  .morningHeadline { order: 1; flex: 1 0 100%; max-width: none; margin: 0; white-space: normal; }
+  .storyBanner { flex-wrap: wrap; align-items: flex-start; }
+  .storyBanner > div { flex: 1 1 75%; }
+  .storyBanner strong { display: block; white-space: normal; overflow-wrap: anywhere; }
+  .storyBanner > small { flex-basis: 100%; margin: 0; }
+  .sectorTable > button, .sectorHead { grid-template-columns: 20px minmax(0, 1fr) 64px 74px; }
+  .sectorTable > button > span:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+  .sectorTable > button > span:nth-child(2) svg { flex-shrink: 0; }
+}

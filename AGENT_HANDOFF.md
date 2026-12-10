@@ -7038,3 +7038,7 @@ Apply db/sql/067_browser_paper_alerts.sql before the dashboard release. Paper al
 ## 2026-11-24 · Paper capture and reconciliation
 
 Trade counts exclude legless system summary envelopes. The trade inspector and methodology audit flag fills and target hits outside governed exchange sessions or without calendar coverage. Paper monitoring validates entry, mark and target bars against the exchange calendar. Apply db/sql/068_paper_holiday_incident_correction.sql to classify the November 24 holiday alerts. Recorded executions are preserved for historical review.
+
+## 2026-12-10 · iPhone workspace layout and ledger loading
+
+Phone layouts wrap Home controls and summary text, keep the trading-list action in flow, and use two columns for paper view tabs. Paper navigation waits for the corresponding ledger detail before displaying counts. Validate with authenticated WebKit and the paper reconciliation gate.

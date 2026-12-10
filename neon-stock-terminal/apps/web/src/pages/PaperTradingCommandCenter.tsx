@@ -588,7 +588,7 @@ export function PaperTradingCommandCenter() {
       <details className={styles.hydrationNotice} data-testid="paper-audit-methodology">
         <summary>Evidence audit · opportunity is not execution</summary>
         <p>Target touches are observations, not booked profits or released capital. Open positions continue to receive forward market marks after their observation window ends.</p>
-        <p>{trades.filter((trade) => trade.evidence_audit?.status === "DATA_INVALID").length} trades have invalid price evidence. {trades.filter((trade) => trade.evidence_audit?.issues?.includes("LEGACY_HORIZON_REQUIRES_SESSION_RECONCILIATION")).length} trades have stored horizons requiring exchange-session reconciliation. Raw records are preserved; these outcomes are not certified.</p>
+        {data.detailState === "COMPLETE" && <p>{trades.filter((trade) => trade.evidence_audit?.status === "DATA_INVALID").length} trades have invalid price evidence. {trades.filter((trade) => trade.evidence_audit?.issues?.includes("LEGACY_HORIZON_REQUIRES_SESSION_RECONCILIATION")).length} trades have stored horizons requiring exchange-session reconciliation. Raw records are preserved; these outcomes are not certified.</p>}
         <p>Research candidates: fresh-trigger qualification, one active position per issuer, matched 30/60-minute windows, alternative targets, execution-cost stress and finite-capital replay. These are unvalidated comparisons, not changes to the active strategy. Model profit reserves are not a statement of tax liability.</p>
         <button type="button" onClick={query.reload}>Refresh paper values</button>
         <small data-testid="paper-refresh-time">Last successful refresh: {query.refreshedAt ? time(query.refreshedAt) : "Waiting for complete ledger"}</small>
@@ -632,9 +632,9 @@ export function PaperTradingCommandCenter() {
           active={workbenchContext.section}
           onSelect={selectWorkbenchSection}
           counts={{
-            "trade-evidence": `${filtered.length} trades`,
-            "path-through-time": `${mature} mature · ${developing} developing`,
-            "reward-pain": `${bad} attention`,
+            "trade-evidence": data.detailState === "LOADING" ? undefined : `${filtered.length} trades`,
+            "path-through-time": data.detailState === "COMPLETE" ? `${mature} mature · ${developing} developing` : undefined,
+            "reward-pain": data.detailState === "COMPLETE" ? `${bad} attention` : undefined,
             "methodology-audit": `${number(summary.open_data_incidents)} incidents`,
           }}
         /> : null}

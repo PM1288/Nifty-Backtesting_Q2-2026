@@ -20,3 +20,8 @@
   .stickyFilters:not([data-compact="true"]) select { width: 100%; min-width: 0; }
   .distribution header { flex-direction: column; gap: 4px; }
 }
+
+@media (max-width: 600px) {
+  .stickyFilters[data-compact="true"] label { min-width: 0; }
+  .stickyFilters[data-compact="true"] select { max-width: 112px; }
+}

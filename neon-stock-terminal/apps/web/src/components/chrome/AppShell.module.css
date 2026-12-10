@@ -374,3 +374,8 @@
     box-sizing: border-box;
   }
 }
+
+@media (max-width: 767px) {
+  .niftyHeaderQuote span, .niftyHeaderQuote em { display: inline; }
+  .headerContext { justify-content: flex-start; }
+}

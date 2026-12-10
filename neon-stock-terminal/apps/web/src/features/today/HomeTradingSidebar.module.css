@@ -56,3 +56,16 @@
 .sourceChips a[data-side=short] { border-left:3px solid #b42336; }
 .sourceChips small { color:#526277; font-size:8px; }
 @media(max-width:600px) { .panel { top:100px; bottom:110px; } }
+
+@media (max-width: 767px) {
+  .tag {
+    position: static;
+    display: block;
+    margin: 4px 0 6px auto;
+    padding: 6px 12px;
+    min-height: 44px;
+    writing-mode: horizontal-tb;
+    border-radius: 8px;
+  }
+  .panel { top: var(--app-sticky-content-top); bottom: max(12px, env(safe-area-inset-bottom)); }
+}
